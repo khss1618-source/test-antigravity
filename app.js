@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const prevBtns = document.querySelectorAll('.prev-btn');
     const form = document.getElementById('insurance-form');
     const resetBtn = document.querySelector('.reset-btn');
-    
+
     const resultsPanel = document.getElementById('results-panel');
     const stepIndicator = document.getElementById('step-indicator');
     const loadingOverlay = document.getElementById('loading-overlay');
@@ -113,18 +113,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Render the plans to the DOM
     const renderPlans = (plans) => {
         const container = document.getElementById('recommended-plans-container');
-        container.innerHTML = ''; 
+        container.innerHTML = '';
 
         plans.forEach((plan, index) => {
             const isTop = index === 0;
             const formatPrice = new Intl.NumberFormat('ja-JP').format(plan.currentPrice);
             const annualPrice = plan.currentPrice * 12;
             const formatAnnual = new Intl.NumberFormat('ja-JP').format(annualPrice);
-            
+
             // Generate checkboxes for options
             const optionsHtml = plan.options.map((opt, i) => {
                 // simple fallback id if scraper didn't provide one
-                const optId = opt.id || `opt-${plan.id}-${i}`; 
+                const optId = opt.id || `opt-${plan.id}-${i}`;
                 return `
                 <label class="option-toggle">
                     <input type="checkbox" onchange="window.togglePlanOption('${plan.id}', '${opt.id || opt.name}', this.checked)" ${opt.selected ? 'checked' : ''}>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         // UI 切り替え: Loading
         form.classList.add('hidden');
         stepIndicator.classList.add('hidden');
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
-        
+
         // Map data to backend API format
         const payload = {
             dob: data.dob,
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Fetch real quotes from exactly our Node scraper server
-            const response = await fetch('http://localhost:3000/api/get-quotes', {
+            const response = await fetch('https://test-antigravity.onrender.com/api/get-quotes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok) throw new Error('API Request Failed');
 
             const result = await response.json();
-            
+
             if (result.success) {
                 fetchedPlansData = result.plans; // Store globally for toggling
 
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Show Results
                 loadingOverlay.classList.add('hidden');
                 resultsPanel.classList.remove('hidden');
-                indicators[3].classList.add('active'); 
+                indicators[3].classList.add('active');
             } else {
                 alert('見積もりの取得に失敗しました。');
                 loadingOverlay.classList.add('hidden');
